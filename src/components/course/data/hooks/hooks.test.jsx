@@ -232,6 +232,17 @@ describe('useCourseEnrollmentUrl', () => {
       expect(result.current).toBeNull();
     });
 
+    test('with missing ECOMMERCE_BASE_URL returns null for non-license enrollments', () => {
+      getConfig.mockReturnValue({
+        LMS_BASE_URL: process.env.LMS_BASE_URL,
+        ECOMMERCE_BASE_URL: undefined,
+      });
+      const { result } = renderHook(() => useCourseEnrollmentUrl({
+        ...noCouponCodesEnrollmentInputs,
+      }));
+      expect(result.current).toBeNull();
+    });
+
     test('includes failure url in query params', () => {
       const { result } = renderHook(() => useCourseEnrollmentUrl({
         ...noCouponCodesEnrollmentInputs,

@@ -759,6 +759,9 @@ export const createEnrollWithCouponCodeUrl = ({
   location,
 }) => {
   const config = getConfig();
+  if (!config.ECOMMERCE_BASE_URL) {
+    return null;
+  }
   const failureUrl = createEnrollFailureUrl({ courseRunKey, location });
 
   const queryParams = new URLSearchParams({

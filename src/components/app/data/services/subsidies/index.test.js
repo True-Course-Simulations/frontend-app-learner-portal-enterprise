@@ -30,6 +30,11 @@ jest.mock('@edx/frontend-platform/auth', () => ({
   getAuthenticatedHttpClient: jest.fn(),
 }));
 
+beforeEach(() => {
+  APP_CONFIG.ECOMMERCE_BASE_URL = 'http://localhost:18130';
+  axiosMock.resetHistory();
+});
+
 describe('fetchEnterpriseOffers', () => {
   const queryParams = new URLSearchParams({
     usage_type: ENTERPRISE_OFFER_USAGE_TYPE.PERCENTAGE,
@@ -60,6 +65,22 @@ describe('fetchEnterpriseOffers', () => {
       hasNoEnterpriseOffersBalance: currentEnterpriseOffers.every(offer => offer.isOutOfBalance),
     };
     expect(result).toEqual(expectedResults);
+  });
+
+  it('returns empty offer defaults when ECOMMERCE_BASE_URL is not configured', async () => {
+    APP_CONFIG.ECOMMERCE_BASE_URL = undefined;
+
+    const result = await fetchEnterpriseOffers(mockEnterpriseId);
+
+    expect(result).toEqual({
+      enterpriseOffers: [],
+      currentEnterpriseOffers: [],
+      canEnrollWithEnterpriseOffers: false,
+      hasCurrentEnterpriseOffers: false,
+      hasLowEnterpriseOffersBalance: false,
+      hasNoEnterpriseOffersBalance: false,
+    });
+    expect(axiosMock.history.get).toEqual([]);
   });
 });
 

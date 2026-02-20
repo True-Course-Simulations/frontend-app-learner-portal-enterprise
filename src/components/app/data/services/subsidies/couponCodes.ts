@@ -13,13 +13,17 @@ import { findCouponCodeRedemptionCount } from '../../../../enterprise-user-subsi
  * @returns
  */
 export async function fetchCouponCodeAssignments(enterpriseId: string, options = {}) {
+  const ecommerceBaseUrl = getConfig().ECOMMERCE_BASE_URL;
+  if (!ecommerceBaseUrl) {
+    return [];
+  }
   const queryParams = new URLSearchParams({
     enterprise_uuid: enterpriseId,
     full_discount_only: 'True', // Must be a string because the API does a string compare not a true JSON boolean compare.
     is_active: 'True',
     ...options,
   });
-  const url = `${getConfig().ECOMMERCE_BASE_URL}/api/v2/enterprise/offer_assignment_summary/?${queryParams.toString()}`;
+  const url = `${ecommerceBaseUrl}/api/v2/enterprise/offer_assignment_summary/?${queryParams.toString()}`;
   const { results } = await fetchPaginatedData<CouponCodeAssignmentRaw>(url);
   const transformedResults = results.map((couponCode) => ({
     ...couponCode,
@@ -38,12 +42,16 @@ export async function fetchCouponCodeAssignments(enterpriseId: string, options =
  * @returns
  */
 export async function fetchCouponsOverview(enterpriseId: string, options = {}) {
+  const ecommerceBaseUrl = getConfig().ECOMMERCE_BASE_URL;
+  if (!ecommerceBaseUrl) {
+    return [];
+  }
   const queryParams = new URLSearchParams({
     page: '1',
     page_size: '100',
     ...options,
   });
-  const url = `${getConfig().ECOMMERCE_BASE_URL}/api/v2/enterprise/coupons/${enterpriseId}/overview/?${queryParams.toString()}`;
+  const url = `${ecommerceBaseUrl}/api/v2/enterprise/coupons/${enterpriseId}/overview/?${queryParams.toString()}`;
   const { results } = await fetchPaginatedData<CouponOverviewRaw>(url);
   return results;
 }

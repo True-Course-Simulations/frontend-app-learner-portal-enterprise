@@ -252,6 +252,9 @@ export const useCourseEnrollmentUrl = ({
         });
         return externalCourseEnrollmentUrl;
       }
+      if (!config.ECOMMERCE_BASE_URL) {
+        return null;
+      }
       const queryParams = new URLSearchParams({
         ...baseEnrollmentOptions,
         sku,

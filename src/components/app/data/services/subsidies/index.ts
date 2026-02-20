@@ -27,6 +27,17 @@ export * from './couponCodes';
  * @returns
  */
 export async function fetchEnterpriseOffers(enterpriseId, options = {}) {
+  const ecommerceBaseUrl = getConfig().ECOMMERCE_BASE_URL;
+  if (!ecommerceBaseUrl) {
+    return {
+      enterpriseOffers: [],
+      currentEnterpriseOffers: [],
+      canEnrollWithEnterpriseOffers: false,
+      hasCurrentEnterpriseOffers: false,
+      hasLowEnterpriseOffersBalance: false,
+      hasNoEnterpriseOffersBalance: false,
+    };
+  }
   const queryParams = new URLSearchParams({
     usage_type: ENTERPRISE_OFFER_USAGE_TYPE.PERCENTAGE,
     discount_value: '100',
@@ -34,7 +45,7 @@ export async function fetchEnterpriseOffers(enterpriseId, options = {}) {
     page_size: '100',
     ...options,
   });
-  const url = `${getConfig().ECOMMERCE_BASE_URL}/api/v2/enterprise/${enterpriseId}/enterprise-learner-offers/?${queryParams.toString()}`;
+  const url = `${ecommerceBaseUrl}/api/v2/enterprise/${enterpriseId}/enterprise-learner-offers/?${queryParams.toString()}`;
   const { results } = await fetchPaginatedData(url);
   const transformedEnterpriseOffers = results.map(offer => transformEnterpriseOffer(offer));
   const currentEnterpriseOffers = transformedEnterpriseOffers.filter(offer => offer.isCurrent);

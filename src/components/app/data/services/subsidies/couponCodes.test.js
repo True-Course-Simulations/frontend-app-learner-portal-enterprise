@@ -20,6 +20,11 @@ jest.mock('@edx/frontend-platform/auth', () => ({
   getAuthenticatedHttpClient: jest.fn(),
 }));
 
+beforeEach(() => {
+  APP_CONFIG.ECOMMERCE_BASE_URL = 'http://localhost:18130';
+  axiosMock.resetHistory();
+});
+
 function getCouponCodeAssignmentsUrl(enterpriseUuid) {
   const queryParams = new URLSearchParams({
     enterprise_uuid: enterpriseUuid,
@@ -49,6 +54,15 @@ describe('fetchCouponCodeAssignments', () => {
     const expectedCouponsOverviewResponse = [{ ...couponCodeAssignmentsResponse.results[0], available: false }];
     expect(result).toEqual(expectedCouponsOverviewResponse);
   });
+
+  it('returns empty list when ECOMMERCE_BASE_URL is not configured', async () => {
+    APP_CONFIG.ECOMMERCE_BASE_URL = undefined;
+
+    const result = await fetchCouponCodeAssignments(enterpriseId);
+
+    expect(result).toEqual([]);
+    expect(axiosMock.history.get).toEqual([]);
+  });
 });
 
 describe('fetchCouponsOverview', () => {
@@ -61,6 +75,15 @@ describe('fetchCouponsOverview', () => {
     axiosMock.onGet(COUPONS_OVERVIEW_URL).reply(200, couponsOverviewResponse);
     const result = await fetchCouponsOverview(enterpriseId);
     expect(result).toEqual(couponsOverviewResponse.results);
+  });
+
+  it('returns empty list when ECOMMERCE_BASE_URL is not configured', async () => {
+    APP_CONFIG.ECOMMERCE_BASE_URL = undefined;
+
+    const result = await fetchCouponsOverview(enterpriseId);
+
+    expect(result).toEqual([]);
+    expect(axiosMock.history.get).toEqual([]);
   });
 });
 
